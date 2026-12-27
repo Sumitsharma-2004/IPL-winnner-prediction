@@ -1,88 +1,49 @@
-IPL Winner Prediction
+# IPL match analysis and champion classification
 
-This project aims to predict the winner of the Indian Premier League (IPL) using historical IPL data and machine learning techniques. The model is trained using features such as team performance, player statistics, venue, toss result, and match conditions.
+Can a team's performance in the league stage help identify the eventual IPL champion? I explored match results in one notebook and trained a random forest on historical team standings in another.
 
- Objective
+| Notebook | Input | What to look for |
+| --- | --- | --- |
+| [Match analysis](main.ipynb) | [2024 match results](ipl2024%20Matches.csv) | Team wins, player-of-the-match awards and how often the toss winner won the match |
+| [Champion classification](second.ipynb) | [Team standings](updated_points_table.csv) | Model training, evaluation, feature importance and a sample prediction |
 
-To build a machine learning model that predicts the winner of the IPL 2025 season using previous years' data and various statistical features.
+## What the classifier predicts
 
- Technologies & Tools Used
+Each row represents a team in a season. The model takes four inputs — wins, losses, no-results and net run rate. It predicts whether that row belongs to the champion (`winner_flag = 1`) or another team (`0`).
 
-- Python
-- Pandas, NumPy (Data Preprocessing)
-- Scikit-learn (Model Building)
-- Matplotlib, Seaborn (Data Visualization)
-- Jupyter Notebook
-- Google Colab (optional)
-- Git & GitHub
+The example at the end of the notebook uses Kolkata's 2024 record. A prediction of `1` means the model classified those statistics as a champion's record. This example does not forecast a future season.
 
- Features Considered
+## Reading the results
 
-- Teams playing
-- Venue
-- Toss winner and decision
-- Match winner
-- Player performance
-- Points table stats
-- Head-to-head data
+The saved notebook reports **85% accuracy across 26 test rows**. Only five of those rows were champions.
 
- How to Run
+| Test result | Correct predictions |
+| --- | ---: |
+| Non-champions | 20 of 21 |
+| Champions | 2 of 5 |
+| All teams | 22 of 26 |
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/ipl-winner-prediction.git
-   cd ipl-winner-prediction
-   ```
+Always predicting “non-champion” would get 21 of 26 rows right. The random forest got one additional row right and identified two champions. This is why champion recall (40%) matters alongside overall accuracy.
 
-2. Create a virtual environment (optional but recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+The notebook splits individual rows into training and test sets, so teams from one season can appear on both sides. A stronger evaluation would train on earlier seasons, hold out a complete season, and check whether the highest-ranked team won. That evaluation is future work.
 
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Run locally
 
-4. Run the Jupyter notebook:
-   ```bash
-   jupyter notebook
-   ```
+From the repository root, create a Python environment.
 
- Model Performance
+```bash
+python -m venv .venv
+```
 
-The model was trained using various classifiers like:
-- Logistic Regression
-- Random Forest
-- Decision Tree
-- Support Vector Machine (SVM)
+Activate it with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS or Linux.
 
-The best accuracy was achieved using **Random Forest Classifier**.
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook
+```
 
- Dataset
+Open either notebook and run the cells in order. Use [requirements.txt](requirements.txt) for both notebooks. The training split uses a fixed seed, but the random forest does not, so a fresh run can produce different results.
 
-- IPL match data from 2008 to 2023
-- Dataset Source: [Kaggle](https://www.kaggle.com/) or official IPL stats (if manually collected)
-- Preprocessed into CSV format for model training
+## Author
 
- Outcome
-
-The trained model predicts the most probable winner for IPL 2025 based on statistical trends and team performances. The final prediction is displayed with supporting metrics like prediction probability.
-
- Project Status
-
-✅ Data Collection  
-✅ Data Preprocessing  
-✅ Exploratory Data Analysis  
-✅ Model Training and Evaluation  
-✅ Final Prediction  
-📝 Report Submitted (Minor Project)
-
- Contributors
-
-- Sumit Sharma
-
- License
-
-This project is for educational purposes only. No commercial use intended.
+Sumit Sharma · Educational project for non-commercial use.
