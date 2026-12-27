@@ -1,5 +1,7 @@
 # IPL champion prediction
 
+[![Tests](https://github.com/Sumitsharma-2004/IPL-winnner-prediction/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Sumitsharma-2004/IPL-winnner-prediction/actions/workflows/tests.yml)
+
 **Can a random forest pick the IPL champion more often than the league leader does?** Across 12 seasons, the model got one more first pick right. For a shortlist of three teams, league order worked better.
 
 | How often did the selection include the champion? | Random forest | League order |
@@ -11,7 +13,22 @@
 
 [Season-by-season predictions](backtest.csv) · [Model notebook](second.ipynb) · [2024 match analysis](main.ipynb)
 
-## How the evaluation works
+## How the backtest works
+
+```mermaid
+flowchart TD
+    A[Validate season standings] --> B[Hold out one season]
+    B --> C[Train on earlier seasons]
+    C --> D[Rank held-out teams by model score]
+    B --> E[Rank the same teams by league finish]
+    D --> F[Compare both rankings with the champion]
+    E --> F
+    F --> G[Save picks and count top-one and top-three hits]
+```
+
+For example, the 2016 model trained on 2008–2015. It put Sunrisers Hyderabad first, while the team finished third in the league table. [Inspect the scoring code](evaluate.py) and [all 12 picks](backtest.csv).
+
+## Evaluation design
 
 - Each row of [the labelled standings](updated_points_table.csv) represents a team in one season. The data covers 136 team records across 2008–2023. Team names follow the supplied file, including renamed franchises.
 - The first fit uses 2008–2011. The model ranks **every team in 2012** by its champion score. Each later fit adds a season of history and predicts the next full season through 2023.
