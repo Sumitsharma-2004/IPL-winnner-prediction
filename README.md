@@ -1,49 +1,48 @@
-# IPL match analysis and champion classification
+# IPL champion prediction
 
-Can a team's performance in the league stage help identify the eventual IPL champion? I explored match results in one notebook and trained a random forest on historical team standings in another.
+**Can a random forest pick the IPL champion more often than the league leader does?** Across 12 seasons, the model got one more first pick right. For a shortlist of three teams, league order worked better.
 
-| Notebook | Input | What to look for |
-| --- | --- | --- |
-| [Match analysis](main.ipynb) | [2024 match results](ipl2024%20Matches.csv) | Team wins, player-of-the-match awards and how often the toss winner won the match |
-| [Champion classification](second.ipynb) | [Team standings](updated_points_table.csv) | Model training, evaluation, feature importance and a sample prediction |
+| How often did the selection include the champion? | Random forest | League order |
+| --- | ---: | ---: |
+| First pick | 5 / 12 | 4 / 12 |
+| Top three | 9 / 12 | 12 / 12 |
 
-## What the classifier predicts
+![Champion rank by season, comparing the model with league standings](champion-rank.png)
 
-Each row represents a team in a season. The model takes four inputs — wins, losses, no-results and net run rate. It predicts whether that row belongs to the champion (`winner_flag = 1`) or another team (`0`).
+[Season-by-season predictions](backtest.csv) · [Model notebook](second.ipynb) · [2024 match analysis](main.ipynb)
 
-The example at the end of the notebook uses Kolkata's 2024 record. A prediction of `1` means the model classified those statistics as a champion's record. This example does not forecast a future season.
+## How the evaluation works
 
-## Reading the results
+- Each row of [the labelled standings](updated_points_table.csv) represents a team in one season. The data covers 136 team records across 2008–2023. Team names follow the supplied file, including renamed franchises.
+- The first fit uses 2008–2011. The model ranks **every team in 2012** by its champion score. Each later fit adds a season of history and predicts the next full season through 2023.
+- The random forest uses wins, losses, no-results and net run rate. League rank breaks ties. Neither team identity nor champion labels enter the feature set.
+- The baseline picks teams in league order. Both methods use the same seasons, the same teams and the same number of picks.
 
-The saved notebook reports **85% accuracy across 26 test rows**. Only five of those rows were champions.
+These are **end-of-league-stage** selections. The model needs standings for the season it ranks. Twelve seasons give little evidence of a lasting advantage. The scores are useful for ranking and have not been calibrated as title probabilities.
 
-| Test result | Correct predictions |
-| --- | ---: |
-| Non-champions | 20 of 21 |
-| Champions | 2 of 5 |
-| All teams | 22 of 26 |
+### Why replace the old 85% result?
 
-Always predicting “non-champion” would get 21 of 26 rows right. The random forest got one additional row right and identified two champions. This is why champion recall (40%) matters alongside overall accuracy.
+The earlier random split scored 22 of 26 individual team rows correctly. Predicting that every team would lose would have scored 21 of 26. The split also put teams from the same season on both sides. Picking one team per unseen season makes the result easier to interpret.
 
-The notebook splits individual rows into training and test sets, so teams from one season can appear on both sides. A stronger evaluation would train on earlier seasons, hold out a complete season, and check whether the highest-ranked team won. That evaluation is future work.
+## A separate look at 2024
 
-## Run locally
+The [match log](ipl2024%20Matches.csv) contains 74 fixtures, including three abandoned games. The toss winner won 31 of the 71 decided games (43.7%). The notebook calculates that denominator from the data and compares wins and player awards. These fixtures are separate from the champion backtest.
 
-From the repository root, create a Python environment.
+## Reproduce the results
+
+Use Python 3.12 from the project root. Activate a virtual environment before installing the dependencies.
 
 ```bash
 python -m venv .venv
-```
-
-Activate it with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS or Linux.
-
-```bash
+# macOS or Linux
+source .venv/bin/activate
+# Windows PowerShell users can run .\.venv\Scripts\Activate.ps1 instead
 python -m pip install -r requirements.txt
+python evaluate.py
+python -m unittest -v
 jupyter notebook
 ```
 
-Open either notebook and run the cells in order. Use [requirements.txt](requirements.txt) for both notebooks. The training split uses a fixed seed, but the random forest does not, so a fresh run can produce different results.
+[The evaluation script](evaluate.py) runs without Jupyter. The tests compare a fresh fit with the saved picks, check season boundaries and reject inconsistent rows. The model uses 200 trees with seed 42. [The original points table](points_table.csv) is retained for reference.
 
-## Author
-
-Sumit Sharma · Educational project for non-commercial use.
+Sumit Sharma · Educational project for non-commercial use
